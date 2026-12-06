@@ -5,9 +5,9 @@ Turning Safety Data into Smarter Decisions.
 
 Local academic MVP for MBA MIS 611. Real CPU-based image inference is combined with persistent evidence, supervisor review, corrective actions, and management reporting. It does not authorize entry or replace safety supervision.
 
-## Academic cloud deployment — model-free
+## Academic cloud deployment — Roboflow hosted inference
 
-The cloud build now provides a clearly labelled **manual management demonstration**, with no model weights, training images, Ultralytics or PyTorch runtime. Evidence capture, manual findings, corrective actions, history and bilingual reporting remain available. Actual AI inference remains in the separate local installation. Application source is released under AGPL-3.0; see LICENSE. Older cloud-preparation reports below are historical and superseded by this model-free deployment decision.
+The cloud application uses real hosted inference through Roboflow `construction-site-safety/27`, with its API key stored only in Railway variables. Photographs are sent to Roboflow for processing. Existing annotation, findings, review and reporting are retained. The local application continues to use SafeSite V1. No custom weights or training dataset are uploaded. Source is AGPL-3.0; earlier model-free deployment notes are superseded.
 
 A separate authenticated Railway build is prepared in `cloud/`, `Dockerfile` and `railway.json`. It uses a dedicated persistent volume and leaves this local startup workflow intact. **It has not been deployed.** Model/dataset licensing decisions, upstream permission clarification, upload approval and hosting-budget approval remain required.
 

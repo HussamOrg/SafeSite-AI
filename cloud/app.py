@@ -22,7 +22,13 @@ def create_cloud_app():
     users=json.loads(os.environ['SAFESITE_USERS_JSON'])
     store=AuthStore(storage/'auth',users)
     management_only=os.environ.get('SAFESITE_MANAGEMENT_ONLY')=='1'
-    if not management_only:
+    hosted=os.environ.get('SAFESITE_INFERENCE_PROVIDER')=='roboflow'
+    if hosted:
+        management_only=False
+        from .roboflow_provider import RoboflowService
+        from backend.app import inference
+        inference.service=RoboflowService()
+    elif not management_only:
         from .model_asset import prepare_model
         model=prepare_model(storage)
         from backend.app import config
