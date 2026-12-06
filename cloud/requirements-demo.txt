@@ -1,0 +1,6 @@
+# Management-only deployment: no PyTorch, Ultralytics, OpenCV, model or dataset.
+fastapi==0.165.2
+uvicorn==0.55.0
+python-multipart==0.0.34
+pillow==13.0.0
+SQLAlchemy==2.1.10

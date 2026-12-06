@@ -1,0 +1,40 @@
+// Isolated deterministic QA record; expressly not a real AI prediction.
+import {createRequire} from 'node:module';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.SAFESITE_PLAYWRIGHT||path.join(process.env.USERPROFILE,'.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'));
+const base=process.env.SAFESITE_TEST_URL;
+const id=process.env.SAFESITE_REVIEW_FIXTURE;
+assert.ok(base&&id);assert.notEqual(new URL(base).port,'8000');
+const browser=await chromium.launch({channel:'msedge',headless:true,args:['--disable-gpu']});
+try{
+ const page=await browser.newPage({viewport:{width:1366,height:900},reducedMotion:'reduce'});
+ await page.goto(base+'/#inspection/'+id);
+ await page.getByRole('heading',{name:'Supervisor workspace',exact:true}).waitFor();
+ await page.getByLabel('Reviewer name',{exact:true}).fill('Fixture QA Reviewer');
+ const cards=page.locator('article.finding');
+ await cards.nth(0).getByRole('textbox').fill('TEST FIXTURE: confirm branch, not a real prediction.');
+ await cards.nth(0).getByRole('button',{name:'Confirm violation',exact:true}).click();
+ await cards.nth(0).getByText('Confirmed',{exact:true}).waitFor();
+ await cards.nth(1).getByRole('textbox').fill('TEST FIXTURE: reject branch, not a real prediction.');
+ await cards.nth(1).getByRole('button',{name:'Reject AI finding',exact:true}).click();
+ await cards.nth(1).getByText('Rejected',{exact:true}).waitFor();
+ await page.getByLabel('Supervisor decision',{exact:true}).selectOption('Verified Compliant');
+ await page.getByLabel('Decision rationale',{exact:true}).fill('Intentional invalid QA combination');
+ await page.getByRole('checkbox').check();
+ await page.getByRole('button',{name:'Finalize review',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'Confirmed violations prevent a compliant outcome'}).waitFor();
+ await page.getByLabel('Supervisor decision',{exact:true}).selectOption('Verified Non-Compliant');
+ await page.getByRole('button',{name:'Finalize review',exact:true}).click();
+ await page.getByText('Human review finalized.',{exact:true}).waitFor();
+ await page.getByRole('link',{name:'New inspection',exact:true}).last().click();
+ await page.getByRole('heading',{name:'New AI inspection',exact:true}).waitFor();
+ await page.locator('input[type=file]').setInputFiles({name:'invalid.exe',mimeType:'application/octet-stream',buffer:Buffer.from('not an image')});
+ await page.getByRole('alert').filter({hasText:'Choose a JPG, JPEG, or PNG image.'}).waitFor();
+ await page.locator('input[type=file]').setInputFiles(path.resolve(import.meta.dirname,'../test-artifacts/synthetic-smoke.png'));
+ await page.route('**/api/inspections/analyze',route=>route.fulfill({status:503,contentType:'application/json',body:JSON.stringify({detail:'QA simulated model failure'})}));
+ await page.getByRole('button',{name:'Analyze image',exact:true}).click();
+ await page.getByRole('alert').filter({hasText:'QA simulated model failure'}).waitFor();
+ console.log('PASS browser confirm/reject, invalid compliant decision, fresh inspection navigation, upload validation, and inference-error display (isolated QA fixtures)');
+}finally{await browser.close()}

@@ -1,0 +1,330 @@
+{
+  "message_cc6efa417620": [
+    "{v0}–{v1} of {v2}",
+    "{v0}–{v1} من {v2}"
+  ],
+  "message_6493f062a4b3": [
+    "AI finding · {v0}% confidence",
+    "نتيجة آلية · الثقة {v0}%"
+  ],
+  "message_a16942ec36b0": [
+    "{v0} finding(s) still need review",
+    "{v0} نتائج ما زالت بانتظار المراجعة"
+  ],
+  "message_36fe9e64cf0e": [
+    "{v0} selected",
+    "تم تحديد {v0}"
+  ],
+  "message_96a83a790c0b": [
+    "{v0}%",
+    "{v0}%"
+  ],
+  "language_label": [
+    "Language",
+    "اللغة"
+  ],
+  "language_en": [
+    "English",
+    "English"
+  ],
+  "language_ar": [
+    "العربية",
+    "العربية"
+  ],
+  "no_review": [
+    "No review required",
+    "لا تتطلب مراجعة"
+  ],
+  "findings_reviewed": [
+    "Findings reviewed",
+    "تمت مراجعة النتائج"
+  ],
+  "na": [
+    "N/A",
+    "غير متاح"
+  ],
+  "original": [
+    "Original",
+    "الأصلية"
+  ],
+  "annotated": [
+    "Annotated",
+    "التوضيحية"
+  ],
+  "compare": [
+    "Compare",
+    "المقارنة"
+  ],
+  "full_photo": [
+    "Full photograph:",
+    "الصورة كاملة:"
+  ],
+  "manual": [
+    "Manual",
+    "يدوية:"
+  ],
+  "legacy_inconclusive": [
+    "Inconclusive",
+    "تعذر التحقق"
+  ],
+  "superseded": [
+    " (superseded by later evidence)",
+    " (حلت محلها أدلة لاحقة)"
+  ],
+  "reviewed_by": [
+    "Reviewed by {name}",
+    "راجعها {name}"
+  ],
+  "responsible_label": [
+    "Responsible: {name}",
+    "المسؤول: {name}"
+  ],
+  "target_label": [
+    "Target: {date}",
+    "الموعد: {date}"
+  ],
+  "no_records": [
+    "0 records",
+    "لا توجد سجلات"
+  ],
+  "default_label": [
+    " (default)",
+    " (افتراضي)"
+  ],
+  "connection_error": [
+    "Unable to connect to the local server. Start SafeSite and try again.",
+    "تعذر الاتصال بالخادم المحلي. شغّل SafeSite ثم حاول مجددًا."
+  ],
+  "validation_error": [
+    "Please check the entered values and try again.",
+    "تحقق من البيانات المدخلة ثم حاول مجددًا."
+  ],
+  "invalid_compliance": [
+    "Verified compliance is not permitted while pending findings or confirmed violations exist, including resolved violations.",
+    "لا يمكن اعتماد المطابقة مع وجود نتائج معلقة أو مخالفات مؤكدة، حتى لو تمت معالجتها."
+  ],
+  "confirm_first": [
+    "Confirm a finding or record a missed violation first.",
+    "أكد نتيجة أو سجل مخالفة لم يرصدها النموذج أولًا."
+  ],
+  "confirmed_outcome": [
+    "Confirmed violations already establish non-compliance. Remaining findings can still be reviewed.",
+    "المخالفات المؤكدة تثبت عدم المطابقة. يمكنك متابعة مراجعة بقية النتائج."
+  ],
+  "reject_reason_required": [
+    "Select a rejection reason.",
+    "اختر سبب الرفض."
+  ],
+  "reject_other_required": [
+    "Explain the Other rejection reason.",
+    "وضح سبب الرفض عند اختيار أخرى."
+  ],
+  "unable_reason_required": [
+    "Select why the photograph cannot be verified.",
+    "اختر سبب تعذر التحقق من الصورة."
+  ],
+  "unable_other_required": [
+    "Explain the Other reason.",
+    "وضح السبب عند اختيار أخرى."
+  ],
+  "action_option_required": [
+    "Choose a supported action option.",
+    "اختر إجراءً من الخيارات المتاحة."
+  ],
+  "action_other_required": [
+    "Describe the Other action.",
+    "صف الإجراء عند اختيار أخرى."
+  ],
+  "warning_not_resolution": [
+    "Record a corrective action and verify completion before resolving. A warning alone does not resolve a violation.",
+    "سجل إجراءً تصحيحيًا وتحقق من إتمامه قبل اعتماد المعالجة. التنبيه وحده لا يعالج المخالفة."
+  ],
+  "already_reviewed": [
+    "This finding has already been reviewed; its original decision is preserved.",
+    "سبق أن روجعت هذه النتيجة، ويُحفظ قرارها الأصلي."
+  ],
+  "category_not_required": [
+    "This PPE category was not required in this inspection configuration.",
+    "لم تكن هذه الفئة من معدات الوقاية مطلوبة عند إجراء الفحص."
+  ],
+  "confirmed_actions_only": [
+    "Only confirmed violations may have corrective actions.",
+    "يمكن تسجيل الإجراءات التصحيحية للمخالفات المؤكدة فقط."
+  ],
+  "already_resolved": [
+    "This violation is already resolved; its completed history is preserved.",
+    "تمت معالجة هذه المخالفة مسبقًا، ويُحفظ سجلها المكتمل."
+  ],
+  "busy_inference": [
+    "Another inspection is being analyzed. Please wait and retry.",
+    "يجري تحليل فحص آخر. انتظر ثم حاول مجددًا."
+  ],
+  "failed_inference": [
+    "AI analysis failed. Check model readiness and retry. No inspection was saved.",
+    "تعذر تحليل الصورة. تحقق من جاهزية النموذج ثم أعد المحاولة. لم يُحفظ فحص."
+  ],
+  "invalid_date_range": [
+    "Start date must not be after end date.",
+    "يجب ألا يكون تاريخ البداية بعد تاريخ النهاية."
+  ],
+  "bad_image": [
+    "The image is invalid, damaged, or too large.",
+    "الصورة غير صالحة أو تالفة أو كبيرة جدًا."
+  ],
+  "image_type": [
+    "Use a JPG, JPEG, or PNG photograph.",
+    "استخدم صورة بصيغة JPG أو JPEG أو PNG."
+  ],
+  "image_limit": [
+    "Maximum upload size is 10 MB.",
+    "الحد الأقصى للصورة 10 ميجابايت."
+  ],
+  "dimension_limit": [
+    "Image exceeds 16 megapixels or 8192 pixels per side.",
+    "تتجاوز الصورة 16 مليون بكسل أو 8192 بكسل في أحد الأبعاد."
+  ],
+  "choose_site": [
+    "Choose a configured site and location.",
+    "اختر موقعًا ونقطة فحص من الإعدادات."
+  ],
+  "record_not_found": [
+    "Inspection not found.",
+    "لم يُعثر على الفحص."
+  ],
+  "finding_not_found": [
+    "Finding not found.",
+    "لم يُعثر على النتيجة."
+  ],
+  "correction_verified": [
+    "Correction verified complete by supervisor.",
+    "تحقق المشرف من اكتمال التصحيح."
+  ],
+  "export_inspection_id": [
+    "Inspection ID",
+    "معرّف الفحص"
+  ],
+  "export_created": [
+    "Created UTC",
+    "تاريخ الإنشاء UTC"
+  ],
+  "export_full_review": [
+    "Full photograph verified",
+    "تم التحقق من الصورة كاملة"
+  ],
+  "export_people": [
+    "Person detections (not workers)",
+    "حالات رصد الأشخاص (ليست أعداد عمال)"
+  ],
+  "export_confirmed": [
+    "Confirmed findings",
+    "نتائج مؤكدة"
+  ],
+  "export_notes": [
+    "Notes",
+    "الملاحظات"
+  ],
+  "export_violation_id": [
+    "Violation ID",
+    "معرّف المخالفة"
+  ],
+  "export_category": [
+    "Category",
+    "الفئة"
+  ],
+  "export_confidence": [
+    "AI confidence",
+    "ثقة الذكاء الاصطناعي"
+  ],
+  "export_review_status": [
+    "Review status",
+    "حالة المراجعة"
+  ],
+  "export_reviewer": [
+    "Reviewer",
+    "المشرف"
+  ],
+  "export_responsible": [
+    "Responsible",
+    "المسؤول"
+  ],
+  "export_target": [
+    "Target date",
+    "التاريخ المستهدف"
+  ],
+  "export_resolution": [
+    "Resolution notes",
+    "ملاحظات المعالجة"
+  ],
+  "export_enforcement": [
+    "Enforcement action",
+    "الإجراء التأديبي"
+  ],
+  "human_source": [
+    "Human",
+    "بشري"
+  ],
+  "yes": [
+    "Yes",
+    "نعم"
+  ],
+  "no": [
+    "No",
+    "لا"
+  ],
+  "upload_local_note": [
+    "Photographs are processed locally. Only potential findings need review; full-photograph verification is optional.",
+    "تُعالج الصور محليًا. تُراجع النتائج المحتملة فقط، والتحقق من الصورة كاملة اختياري."
+  ],
+  "message_760db3e24be4": [
+    "View {v0}",
+    "عرض {v0}"
+  ],
+  "message_5c3db71aa335": [
+    "AI · {v0}",
+    "آلي · {v0}"
+  ],
+  "message_19dce10c21b1": [
+    "Notes for {v0}",
+    "ملاحظات {v0}"
+  ],
+  "message_746c5a39d6d9": [
+    "Responsible: {v0} · ",
+    "المسؤول: {v0} · "
+  ],
+  "message_5dbb376d33a3": [
+    "Target: {v0} · ",
+    "الموعد: {v0} · "
+  ],
+  "roadmap_phase1": [
+    "Phase 1 · Current MVP",
+    "المرحلة الأولى · النسخة الحالية"
+  ],
+  "roadmap_body1": [
+    "Photograph inspections, supervisor review, violation records, corrective actions, and management reports.",
+    "فحص الصور ومراجعة المشرف وتسجيل المخالفات والإجراءات التصحيحية والتقارير الإدارية."
+  ],
+  "roadmap_phase2": [
+    "Phase 2 · Future operational capabilities",
+    "المرحلة الثانية · قدرات تشغيلية مستقبلية"
+  ],
+  "roadmap_body2": [
+    "Evaluate CCTV and video, temporal tracking, person–PPE association, random audits, and scheduled inspection plans. These capabilities are not implemented in this MVP.",
+    "دراسة كاميرات المراقبة والفيديو والتتبع الزمني وربط معدات الوقاية بالأشخاص والتدقيق العشوائي وخطط التفتيش المجدولة. هذه القدرات غير مطبقة في النسخة الحالية."
+  ],
+  "roadmap_phase3": [
+    "Phase 3 · Future expansion",
+    "المرحلة الثالثة · التوسع المستقبلي"
+  ],
+  "roadmap_body3": [
+    "Evaluate additional PPE categories, multiple sites, and commercial deployment. A future v2 model requires validation before use.",
+    "دراسة فئات إضافية لمعدات الوقاية ومواقع متعددة والإطلاق التجاري. يتطلب نموذج الإصدار الثاني المستقبلي التحقق قبل استخدامه."
+  ],
+  "roadmap_status": [
+    "Future phases are proposed development, not current capabilities.",
+    "المراحل المستقبلية مقترحات للتطوير وليست قدرات متاحة حالياً."
+  ],
+  "certification_limit": [
+    "The MVP supports supervisor decisions; it is not a safety certification or an automated entry-control system.",
+    "تدعم النسخة الحالية قرارات المشرف، ولا تمثل شهادة سلامة أو نظاماً آلياً للتحكم في الدخول."
+  ]
+}
