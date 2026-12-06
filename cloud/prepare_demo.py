@@ -14,6 +14,13 @@ def prepare(root):
     backend.write_text(code,encoding='utf-8')
     main=root/'frontend/src/main.tsx';code=main.read_text(encoding='utf-8')
     code=code.replace('"/inspections/analyze"','"/inspections/manual"').replace('!file || busy || !settings.model_ready','!file || busy')
+    for old,new in {
+        '"Analyze image"':'"Create manual inspection"',
+        '"Analyzing on CPU…"':'"Preparing evidence…"',
+        '"New AI inspection"':'"New manual inspection"',
+        '"Checking model"':'"AI disabled in cloud demo"',
+        '"Analysis complete. Review the evidence, then save the inspection."':'"Manual evidence prepared; no AI analysis performed. Review and save."',
+    }.items():code=code.replace(old,new)
     code=code.replace('<ErrorBox message="AI model is unavailable. Check server logs and model configuration."/>','<p className="notice">{t("demo_notice")}</p>')
     code=code.replace('<div className="topbar-right">','<div className="topbar-right">')
     code=code.replace('<main', '<main',1)
