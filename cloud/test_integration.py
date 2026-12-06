@@ -33,6 +33,7 @@ class CloudIntegrationTests(unittest.TestCase):
                 r=client.post('/auth/login',json={'username':'professor','password':OTHER},headers={'Origin':ORIGIN,'X-SafeSite-Login':'1'})
                 self.assertEqual(r.status_code,200,r.text)
                 client.headers.update({'Origin':ORIGIN,'X-CSRF-Token':r.json()['csrf']})
+                self.assertEqual(client.get('/api/dashboard',headers={'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'}).status_code,200)
                 with patch('PIL.Image.open',side_effect=ModuleNotFoundError('optional HEIF decoder')):
                     bad=client.post('/api/inspections/analyze',data={'site_id':1,'location':'Main Entrance','request_key':'cloud-invalid-unique'},files={'file':('bad.png',b'not an image','image/png')})
                     self.assertEqual(bad.status_code,415,bad.text)

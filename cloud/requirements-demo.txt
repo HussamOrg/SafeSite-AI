@@ -1,4 +1,4 @@
-# Management-only deployment: no PyTorch, Ultralytics, OpenCV, model or dataset.
+# Lightweight hosted-API deployment: no PyTorch, Ultralytics, OpenCV, weights or dataset.
 fastapi==0.165.2
 uvicorn==0.55.0
 python-multipart==0.0.34

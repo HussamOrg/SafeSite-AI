@@ -111,6 +111,10 @@ class CloudSecurity:
             await send(message)
         response=await self.handle(request)
         if response is not None:return await response(scope,receive,secure_send)
+        # The cloud layer has validated safe top-level navigation. Do not let
+        # the reused local-only middleware reject shared inspection links.
+        if request.method in ('GET','HEAD') and request.headers.get('sec-fetch-mode')=='navigate' and request.headers.get('sec-fetch-dest')=='document':
+            scope={**scope,'headers':[(k,v) for k,v in scope['headers'] if k.lower()!=b'sec-fetch-site']}
         # Authenticated bodies are bounded even when Content-Length is absent or false.
         if request.method in ('POST','PUT','PATCH','DELETE'):
             try:
