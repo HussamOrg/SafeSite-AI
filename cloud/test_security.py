@@ -32,6 +32,7 @@ class SecurityTests(unittest.TestCase):
             r=self.client.get(url);self.assertEqual(r.status_code,401,url);self.assertEqual(r.headers['cache-control'],'no-store')
         self.assertEqual(self.client.get('/',follow_redirects=False).headers['location'],'/login')
         self.assertEqual(self.client.get('/healthz').status_code,200)
+        self.assertEqual(self.client.get('/login',headers={'Sec-Fetch-Site':'cross-site','Sec-Fetch-Mode':'navigate','Sec-Fetch-Dest':'document'}).status_code,200)
         r=self.login();self.assertEqual(r.status_code,200)
         for attribute in ['HttpOnly','Secure','SameSite=strict','Path=/']:self.assertIn(attribute,r.headers['set-cookie'])
         self.assertNotIn('Domain=',r.headers['set-cookie'])

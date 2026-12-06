@@ -136,7 +136,8 @@ class CloudSecurity:
             ready=self.ready();return JSONResponse({'status':'ok' if ready else 'starting'},200 if ready else 503)
         if request.headers.get('host','').lower()!=self.host.lower():return JSONResponse({'detail':'Invalid host.'},400)
         origin=request.headers.get('origin')
-        if (origin and origin!=self.origin) or request.headers.get('sec-fetch-site')=='cross-site':return JSONResponse({'detail':'Cross-origin access is not allowed.'},403)
+        navigation=request.method in ('GET','HEAD') and request.headers.get('sec-fetch-mode')=='navigate' and request.headers.get('sec-fetch-dest')=='document'
+        if (origin and origin!=self.origin) or (request.headers.get('sec-fetch-site')=='cross-site' and not navigation):return JSONResponse({'detail':'Cross-origin access is not allowed.'},403)
         # Edge terminates TLS. Never trust a user-supplied forwarded host or client IP for authorization.
         if request.scope['scheme']!='https' and request.headers.get('x-forwarded-proto')!='https':return RedirectResponse(self.origin+'/login',307)
         if path in ('/login','/auth/login.js','/auth/login.css') and request.method=='GET':
