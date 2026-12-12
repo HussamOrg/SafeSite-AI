@@ -2,6 +2,7 @@
 import hashlib
 import hmac
 import json
+import logging
 import os
 import re
 import secrets
@@ -14,10 +15,12 @@ from urllib.parse import urlsplit
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, RedirectResponse
+from .history_reset import HistoryBusy, PhotoCleanupError, RESET_PATH
 
 COOKIE = '__Host-safesite-session'
 ASSETS = Path(__file__).parent / 'web'
 MAX_BODY = 10 * 1024 * 1024 + 128 * 1024
+logger = logging.getLogger(__name__)
 
 def password_hash(password, salt=None):
     if not 16 <= len(password) <= 256:
@@ -103,12 +106,13 @@ class AuthStore:
             db.execute('DELETE FROM sessions WHERE token=?',(digest(token),));db.commit()
 
 class CloudSecurity:
-    def __init__(self,app,store,origin,ready=lambda:True,source_url=''):
+    def __init__(self,app,store,origin,ready=lambda:True,source_url='',*,reset_history=None):
         parsed=urlsplit(origin)
         if parsed.scheme!='https' or not parsed.hostname or parsed.path not in ('','/') or parsed.query or parsed.fragment or parsed.username:
             raise ValueError('SAFESITE_PUBLIC_ORIGIN must be a single HTTPS origin.')
         self.app,self.store,self.origin,self.host,self.ready=app,store,origin.rstrip('/'),parsed.netloc,ready
         self.source_url=source_url
+        self.reset_history=reset_history
 
     async def __call__(self,scope,receive,send):
         if scope['type']=='lifespan':return await self.app(scope,receive,send)
@@ -209,6 +213,33 @@ class CloudSecurity:
         if not self.store.allow('requests:'+session['username'],240,60):return JSONResponse({'detail':'Too many requests. Try again shortly.'},429,headers={'Retry-After':'60'})
         if request.method not in ('GET','HEAD','OPTIONS'):
             if origin!=self.origin or not hmac.compare_digest(request.headers.get('x-csrf-token',''),session['csrf']):return JSONResponse({'detail':'Invalid CSRF token.'},403)
+        if path==RESET_PATH:
+            if session['username']!='owner':
+                return JSONResponse({'detail':'Owner access required.'},403)
+            if self.reset_history is None:
+                return JSONResponse({'detail':'Not found.'},404)
+            if request.method=='GET':
+                return JSONResponse({'available':True})
+            if request.method=='POST':
+                body=bytearray()
+                async for chunk in request.stream():
+                    if len(body)+len(chunk)>6:
+                        return JSONResponse({'detail':'Type DELETE to confirm.'},400)
+                    body.extend(chunk)
+                if body!=b'DELETE':
+                    return JSONResponse({'detail':'Type DELETE to confirm.'},400)
+                try:
+                    backup=await run_in_threadpool(self.reset_history)
+                except HistoryBusy:
+                    return JSONResponse({'error':'busy'},409)
+                except PhotoCleanupError:
+                    logger.exception('Inspection history cleared with incomplete photo cleanup')
+                    return JSONResponse({'error':'photo_cleanup'},500)
+                except Exception:
+                    logger.exception('Inspection history reset failed before database deletion committed')
+                    return JSONResponse({'error':'reset_failed'},500)
+                return JSONResponse({'backup':backup})
+            return JSONResponse({'detail':'Method not allowed.'},405,headers={'Allow':'GET, POST'})
         if path=='/auth/session' and request.method=='GET':return JSONResponse({'username':session['username'],'csrf':session['csrf'],'source_url':self.source_url})
         if path=='/auth/logout' and request.method=='POST':
             self.store.revoke(token);response=JSONResponse({'ok':True});response.delete_cookie(COOKIE,secure=True,httponly=True,samesite='strict',path='/');return response

@@ -7,6 +7,7 @@ from sqlalchemy import text
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.responses import JSONResponse
 from .security import AuthStore, CloudSecurity
+from .history_reset import clear_history
 
 def create_cloud_app():
     origin=os.environ['SAFESITE_PUBLIC_ORIGIN'].rstrip('/')
@@ -41,4 +42,5 @@ def create_cloud_app():
             with core.state.engine.connect() as connection:connection.execute(text('SELECT 1'))
             return service.model is not None
         except Exception:return False
-    return CloudSecurity(core,store,origin,ready,source_url)
+    return CloudSecurity(core,store,origin,ready,source_url,
+                         reset_history=lambda:clear_history(core,service.lock))

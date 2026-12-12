@@ -9,6 +9,8 @@ Local academic MVP for MBA MIS 611. Real CPU-based image inference is combined w
 
 SafeSite V1 runs on Railway with one CPU worker and uses the same YOLO11n checkpoint as the local installation. Academic guests enter via an expiring invitation. Owners can revoke invitations and their sessions by clearing or rotating `SAFESITE_INVITE_SHA256` and redeploying. The public release pairs the deployed revision with its checkpoint, training recipe, notices and dataset attribution. Training images and inspection data remain separate. Upstream dataset permissions discussed in the licensing assessment remain unconfirmed.
 
+The unchanged checkpoint used by this deployment is available in the [SafeSite V1 release](https://github.com/HussamOrg/SafeSite-AI/releases/tag/safesite-v1-academic).
+
 A separate authenticated Railway build is prepared in `cloud/`, `Dockerfile` and `railway.json`. It uses a dedicated persistent volume and leaves this local startup workflow intact. **It has not been deployed.** Model/dataset licensing decisions, upstream permission clarification, upload approval and hosting-budget approval remain required.
 
 Read the [cloud preparation report](docs/CLOUD_DEPLOYMENT_REPORT.md), [deployment and authentication guide](docs/CLOUD_DEPLOYMENT_GUIDE.md), [licensing assessment](docs/LICENSING_ASSESSMENT.md), [model provenance](docs/MODEL_PROVENANCE.md), [model card](docs/MODEL_CARD.md), [dataset attribution](docs/DATASET_ATTRIBUTION.md) and [cost estimate](docs/CLOUD_COSTS.md). The local Git repository has no remote; the proposed GitHub repository is private `SafeSite-AI`. No project-wide license has been selected automatically.

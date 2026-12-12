@@ -92,6 +92,7 @@ def create_app(data_dir=None, inference=None):
     app.state.engine = engine
 
     app.state.data = data
+    app.state.mutation_lock = mutation_lock
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=['127.0.0.1', 'localhost', 'testserver'])
 
