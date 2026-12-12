@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import sqlite3
 import time
@@ -44,10 +45,13 @@ def digest(value):
     return hashlib.sha256(value.encode()).hexdigest()
 
 class AuthStore:
-    def __init__(self, folder, users, clock=time.time):
+    def __init__(self, folder, users, clock=time.time, *, invite_hash='', invite_until=0):
         if set(users)!= {'owner','professor'} or not all(valid_hash(v) for v in users.values()) or len(set(users.values()))!=2:
             raise ValueError('Two distinct valid owner/professor password hashes are required.')
         self.users, self.clock = users, clock
+        if invite_hash and not re.fullmatch(r'[0-9a-f]{64}',invite_hash):
+            raise ValueError('Invalid invitation digest.')
+        self.invite_hash,self.invite_until=invite_hash,invite_until
         folder=Path(folder);folder.mkdir(parents=True,exist_ok=True)
         self.path=folder/'cloud-auth.db'
         with closing(self.connect()) as db:
@@ -70,20 +74,28 @@ class AuthStore:
             db.commit()
         return allowed
 
+    def credential(self,username):
+        if username=='academic guest':
+            return self.invite_hash if self.clock()<self.invite_until else ''
+        return digest(self.users[username]) if username in self.users else ''
+
     def issue(self,username):
         token,csrf=secrets.token_urlsafe(32),secrets.token_urlsafe(32);now=self.clock()
+        expires=min(now+8*3600,self.invite_until) if username=='academic guest' else now+8*3600
         with closing(self.connect()) as db:
             db.execute('DELETE FROM sessions WHERE expires<=?',(now,))
             # Bound storage and concurrent sessions per credential.
             db.execute('DELETE FROM sessions WHERE username=? AND token NOT IN (SELECT token FROM sessions WHERE username=? ORDER BY expires DESC LIMIT 9)',(username,username))
-            db.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(digest(token),username,csrf,digest(self.users[username]),now+8*3600));db.commit()
+            db.execute('INSERT INTO sessions VALUES(?,?,?,?,?)',(digest(token),username,csrf,self.credential(username),expires));db.commit()
         return token,csrf
 
     def lookup(self,token):
         if not token or len(token)>100:return None
         with closing(self.connect()) as db:
             row=db.execute('SELECT * FROM sessions WHERE token=? AND expires>?',(digest(token),self.clock())).fetchone()
-        if row and hmac.compare_digest(row['credential'],digest(self.users.get(row['username'],''))):return dict(row)
+        if row:
+            credential=self.credential(row['username'])
+            if credential and hmac.compare_digest(row['credential'],credential):return dict(row)
         return None
 
     def revoke(self,token):
@@ -143,7 +155,28 @@ class CloudSecurity:
         navigation=request.method in ('GET','HEAD') and request.headers.get('sec-fetch-mode')=='navigate' and request.headers.get('sec-fetch-dest')=='document'
         if (origin and origin!=self.origin) or (request.headers.get('sec-fetch-site')=='cross-site' and not navigation):return JSONResponse({'detail':'Cross-origin access is not allowed.'},403)
         # Edge terminates TLS. Never trust a user-supplied forwarded host or client IP for authorization.
-        if request.scope['scheme']!='https' and request.headers.get('x-forwarded-proto')!='https':return RedirectResponse(self.origin+'/login',307)
+        if request.scope['scheme']!='https' and request.headers.get('x-forwarded-proto')!='https':
+            return RedirectResponse(self.origin+('/invite' if path=='/invite' else '/'),307)
+        if path in ('/invite','/auth/invite.js') and request.method=='GET':
+            return FileResponse(ASSETS/('invite.html' if path=='/invite' else 'invite.js'))
+        if path=='/auth/invite' and request.method=='POST':
+            if origin!=self.origin or request.headers.get('x-safesite-invite')!='1':
+                return JSONResponse({'detail':'Invalid invitation request.'},403)
+            if not self.store.allow('invite:global',60,900):
+                return JSONResponse({'detail':'Try again later.'},429,headers={'Retry-After':'900'})
+            body=bytearray()
+            async for chunk in request.stream():
+                if len(body)+len(chunk)>128:return JSONResponse({'detail':'Invalid invitation.'},400)
+                body.extend(chunk)
+            secret=self.store.credential('academic guest')
+            if not secret or not hmac.compare_digest(hashlib.sha256(body).hexdigest(),secret):
+                return JSONResponse({'detail':'Invalid or expired invitation.'},401)
+            existing=self.store.lookup(request.cookies.get(COOKIE))
+            if existing:return JSONResponse({'ok':True})
+            token,_=self.store.issue('academic guest')
+            response=JSONResponse({'ok':True})
+            response.set_cookie(COOKIE,token,max_age=8*3600,secure=True,httponly=True,samesite='strict',path='/')
+            return response
         if path in ('/login','/auth/login.js','/auth/login.css') and request.method=='GET':
             return FileResponse(ASSETS/{'/login':'login.html','/auth/login.js':'login.js','/auth/login.css':'login.css'}[path])
         if path=='/auth/login' and request.method=='POST':
@@ -171,7 +204,7 @@ class CloudSecurity:
             return response
         token=request.cookies.get(COOKIE);session=self.store.lookup(token)
         if not session:
-            if path=='/':return RedirectResponse('/login',303)
+            if path=='/':return RedirectResponse('/invite' if self.store.invite_hash else '/login',303)
             return JSONResponse({'detail':'Authentication required.'},401)
         if not self.store.allow('requests:'+session['username'],240,60):return JSONResponse({'detail':'Too many requests. Try again shortly.'},429,headers={'Retry-After':'60'})
         if request.method not in ('GET','HEAD','OPTIONS'):

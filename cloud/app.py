@@ -20,28 +20,17 @@ def create_cloud_app():
     if os.environ['SAFESITE_LICENSE_APPROVED']=='agpl' and (not source_url.startswith('https://') or urlsplit(source_url).username):
         raise RuntimeError('The AGPL deployment needs the approved corresponding-source download URL.')
     users=json.loads(os.environ['SAFESITE_USERS_JSON'])
-    store=AuthStore(storage/'auth',users)
-    management_only=os.environ.get('SAFESITE_MANAGEMENT_ONLY')=='1'
-    hosted=os.environ.get('SAFESITE_INFERENCE_PROVIDER')=='roboflow'
-    if hosted:
-        management_only=False
-        from .roboflow_provider import RoboflowService
-        from backend.app import inference
-        inference.service=RoboflowService()
-    elif not management_only:
-        from .model_asset import prepare_model
-        model=prepare_model(storage)
-        from backend.app import config
-        config.MODEL_PATH=model
+    store=AuthStore(storage/'auth',users,invite_hash=os.environ.get('SAFESITE_INVITE_SHA256',''),
+                    invite_until=int(os.environ.get('SAFESITE_INVITE_UNTIL','0')))
+    from .model_asset import prepare_model
+    from backend.app import config
+    config.MODEL_PATH=prepare_model(storage)
     # Import only after cloud configuration validation. DATA resolves from the explicit mounted path.
     from backend.app.main import app as core
     from backend.app.inference import service
-    if management_only:
-        service.load=lambda:None
-        service.version='MANUAL-DEMO-NO-AI'
-        service.error='AI inference is not included in this academic management demonstration.'
+    service.version='SafeSite V1 · YOLO11n'
     if core.state.data!=storage:raise RuntimeError('Backend storage configuration mismatch.')
-    core.description='Password-protected academic cloud demonstration. Human review is required.'
+    core.description='Private academic demonstration using SafeSite V1 on CPU. Human review is required.'
     async def cloud_error(request,error):
         return JSONResponse({'detail':'The operation could not be completed. Please try again later.'},500)
     core.add_exception_handler(Exception,cloud_error)
@@ -50,6 +39,6 @@ def create_cloud_app():
     def ready():
         try:
             with core.state.engine.connect() as connection:connection.execute(text('SELECT 1'))
-            return management_only or service.model is not None
+            return service.model is not None
         except Exception:return False
     return CloudSecurity(core,store,origin,ready,source_url)

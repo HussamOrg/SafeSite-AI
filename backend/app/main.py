@@ -7,6 +7,8 @@ import io
 import json
 
 import logging
+import os
+import shutil
 
 import threading
 
@@ -281,6 +283,9 @@ def create_app(data_dir=None, inference=None):
 
         try:
 
+            reserve_mib = int(os.environ.get('SAFESITE_MIN_FREE_MIB', '0'))
+            if reserve_mib and shutil.disk_usage(data).free < reserve_mib * 1024 * 1024:
+                raise HTTPException(507, 'Storage is nearly full. No inspection was saved.')
             with warnings.catch_warnings():
 
                 warnings.simplefilter('error', Image.DecompressionBombWarning)

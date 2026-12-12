@@ -14,18 +14,19 @@ def prepare(root):
     code="import {CloudAccount} from './cloud-session';\n"+code.replace(marker,marker+'<CloudAccount/>')
     main.write_text(code,encoding='utf-8');shutil.copy2(source/'cloud/frontend-session.tsx',src/'cloud-session.tsx')
     changes={
-      'ui_a_local_yolo_model_detects_people_hardhats_sa_b92a14':['A server-hosted YOLO model detects people, hardhats, safety vests and explicit missing-PPE evidence. A supervisor must review the photograph.','يكتشف نموذج YOLO المستضاف على الخادم الأشخاص والخوذ والسترات وأدلة غياب معدات الوقاية. يجب أن يراجع المشرف الصورة.'],
+      'ui_a_local_yolo_model_detects_people_hardhats_sa_b92a14':['SafeSite V1, fine-tuned from YOLO11n for 30 epochs and running on Railway CPU, detects people, hardhats, safety vests and explicit missing-PPE evidence. A supervisor must review the photograph.','يكتشف نموذج SafeSite V1 الذي دُرّب من YOLO11n لمدة 30 دورة ويعمل على المعالج المركزي في Railway الأشخاص والخوذ والسترات وأدلة غياب معدات الوقاية. يجب أن يراجع المشرف الصورة.'],
       'ui_entrance_gate_safety_checks_generate_observat_1f3062':['SafeSite AI brings photographic PPE evidence, supervisor judgment, corrective actions and management reporting into one academic cloud information system.','يجمع SafeSite AI أدلة معدات الوقاية المصورة وحكم المشرف والإجراءات التصحيحية وتقارير الإدارة في نظام معلومات سحابي أكاديمي واحد.'],
       'ui_photographs_stay_on_this_computer_the_model_d_b118ff':['Photographs are retained on the cloud server. The model does not reliably associate PPE with individual people. Human review is required.','تُحفظ الصور على الخادم السحابي. لا يربط النموذج معدات الوقاية بالأفراد بشكل موثوق. المراجعة البشرية مطلوبة.'],
       'ui_disabled_requirements_do_not_generate_potenti_8df034':['Disabled requirements do not generate new potential findings. All five supported classes remain visible. Model selection is controlled by the server.','لا تنشئ المتطلبات المعطلة نتائج محتملة جديدة. تبقى الفئات الخمس المدعومة ظاهرة. يتحكم الخادم في اختيار النموذج.'],
       'ui_local_workspace_6caab2':['Academic cloud demo','عرض أكاديمي سحابي'],
       'ui_private_processing_on_this_computer_0b1063':['Private access · cloud processing','دخول محمي · معالجة سحابية'],
       'ui_local_data_local_processing_16d384':['Cloud processing and privacy','المعالجة السحابية والخصوصية'],
-      'ui_photographs_and_records_stay_on_this_computer_e16acd':['Photographs and records are stored in the demo’s persistent cloud volume. The owner and professor accounts share this demonstration workspace. Use only non-sensitive images; do not upload confidential workplace material.','تُحفظ الصور والسجلات في وحدة تخزين سحابية دائمة للعرض. يتشارك حسابا المالك والأستاذ مساحة العرض هذه. استخدم صوراً غير حساسة فقط ولا ترفع مواد سرية من مواقع العمل.'],
-      'upload_local_note':['Academic cloud demo: upload only non-sensitive demonstration photographs. Images are processed and retained on the hosting server.','عرض أكاديمي سحابي: ارفع صوراً تجريبية غير حساسة فقط. تُعالج الصور وتُحفظ على خادم الاستضافة.'],
+      'ui_photographs_and_records_stay_on_this_computer_e16acd':['Photographs and records are stored in the demo’s persistent cloud volume. The owner and invited academic guests share this demonstration workspace. Use only non-sensitive images; do not upload confidential workplace material.','تُحفظ الصور والسجلات في وحدة تخزين سحابية دائمة للعرض. يتشارك المالك والضيوف الأكاديميون المدعوون مساحة العرض هذه. استخدم صوراً غير حساسة فقط ولا ترفع مواد سرية من مواقع العمل.'],
+      'upload_local_note':['Academic cloud demo: upload only non-sensitive demonstration photographs. SafeSite V1 processes images on Railway and the app retains them on its volume.','عرض أكاديمي سحابي: ارفع صوراً تجريبية غير حساسة فقط. يعالج SafeSite V1 الصور على Railway ويحفظها التطبيق في وحدة التخزين.'],
       'connection_error':['Unable to connect to the demo server. Try again shortly.','تعذر الاتصال بخادم العرض. حاول مجدداً بعد قليل.'],
       'cloud_logout':['Sign out','تسجيل الخروج'],
       'cloud_source':['Corresponding source','الشيفرة المصدرية المقابلة'],
+      'cloud_pending_model':['Loading SafeSite V1','جارٍ تحميل SafeSite V1'],
       'cloud_attribution':['Model and dataset attribution','نسب النموذج ومجموعة البيانات'],
       'cloud_attribution_text':['SafeSite V1: YOLO11n fine-tuned on Construction Site Safety v27 by Roboflow Universe Projects (publisher-listed CC BY 4.0). Ultralytics software and base weights use AGPL-3.0 or separately agreed Enterprise terms. See the project licensing records for upstream restrictions. No publisher endorsement is implied.','SafeSite V1: نموذج YOLO11n دُرّب تدريباً إضافياً على Construction Site Safety v27 من Roboflow Universe Projects (بترخيص CC BY 4.0 حسب الناشر). تخضع برمجيات Ultralytics والأوزان الأساسية لترخيص AGPL-3.0 أو اتفاقية Enterprise مستقلة. راجع سجلات ترخيص المشروع للقيود الأصلية. لا يعني ذلك تأييد الناشر للمشروع.'],
     }
@@ -33,7 +34,8 @@ def prepare(root):
     credit='<h3>{t("cloud_attribution")}</h3><p>{t("cloud_attribution_text")}</p><p><a href="https://universe.roboflow.com/roboflow-universe-projects/construction-site-safety/dataset/27" target="_blank" rel="noopener noreferrer">Roboflow · Construction Site Safety v27</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a></p>'
     marker='<p>{t("ui_photographs_and_records_stay_on_this_computer_e16acd")}</p>'
     if code.count(marker)!=1:raise RuntimeError('Cloud attribution integration point changed.')
-    main.write_text(code.replace(marker,marker+credit),encoding='utf-8')
+    code=code.replace(marker,marker+credit).replace('tv("AI ready · CPU")','"SafeSite V1 · CPU"').replace('tv("Checking model")','t("cloud_pending_model")')
+    main.write_text(code,encoding='utf-8')
     for language,index in [('en',0),('ar',1)]:
         path=src/f'locales/{language}.json';data=json.loads(path.read_text(encoding='utf-8'))
         for key,values in changes.items():data[key]=values[index]

@@ -5,9 +5,9 @@ Turning Safety Data into Smarter Decisions.
 
 Local academic MVP for MBA MIS 611. Real CPU-based image inference is combined with persistent evidence, supervisor review, corrective actions, and management reporting. It does not authorize entry or replace safety supervision.
 
-## Academic cloud deployment — Roboflow hosted inference
+## Academic cloud deployment
 
-The cloud application uses real hosted inference through Roboflow `construction-site-safety/27`, with its API key stored only in Railway variables. Photographs are sent to Roboflow for processing. Existing annotation, findings, review and reporting are retained. The local application continues to use SafeSite V1. No custom weights or training dataset are uploaded. Source is AGPL-3.0; earlier model-free deployment notes are superseded.
+SafeSite V1 runs on Railway with one CPU worker and uses the same YOLO11n checkpoint as the local installation. Academic guests enter via an expiring invitation. Owners can revoke invitations and their sessions by clearing or rotating `SAFESITE_INVITE_SHA256` and redeploying. The public release pairs the deployed revision with its checkpoint, training recipe, notices and dataset attribution. Training images and inspection data remain separate. Upstream dataset permissions discussed in the licensing assessment remain unconfirmed.
 
 A separate authenticated Railway build is prepared in `cloud/`, `Dockerfile` and `railway.json`. It uses a dedicated persistent volume and leaves this local startup workflow intact. **It has not been deployed.** Model/dataset licensing decisions, upstream permission clarification, upload approval and hosting-budget approval remain required.
 
