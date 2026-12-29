@@ -17,7 +17,21 @@ def prepare(root):
     end=code.index('</form>',start)+len('</form>')
     code=code[:end]+'\n      <CloudHistoryReset/>'+code[end:]
     main.write_text(code,encoding='utf-8');shutil.copy2(source/'cloud/frontend-session.tsx',src/'cloud-session.tsx')
+    marker='            <div className={`dropzone'
+    assert code.count(marker)==1
+    code=code.replace(marker, """            <div style={{display:'flex', gap:8, flexWrap:'wrap', marginBottom:12}}>
+              {[1,2,3].map(n=><button type="button" key={n} disabled={busy} className="button secondary" onClick={async()=>{
+                try {
+                  const response=await fetch('/assets/example'+n+'.jpg');
+                  if(!response.ok)throw Error();
+                  choose(new File([await response.blob()], 'example'+n+'.jpg', {type:'image/jpeg'}));
+                } catch {setError(t('connection_error'))}
+              }}>{t('demo_sample')} {n}</button>)}
+            </div>
+"""+marker)
+    main.write_text(code,encoding='utf-8')
     changes={
+      'demo_sample':['Sample photo','صورة تجريبية'],
       'ui_a_local_yolo_model_detects_people_hardhats_sa_b92a14':['SafeSite V1, fine-tuned from YOLO11n for 30 epochs and running on Railway CPU, detects people, hardhats, safety vests and explicit missing-PPE evidence. A supervisor must review the photograph.','يكتشف نموذج SafeSite V1 الذي دُرّب من YOLO11n لمدة 30 دورة ويعمل على المعالج المركزي في Railway الأشخاص والخوذ والسترات وأدلة غياب معدات الوقاية. يجب أن يراجع المشرف الصورة.'],
       'ui_entrance_gate_safety_checks_generate_observat_1f3062':['SafeSite AI brings photographic PPE evidence, supervisor judgment, corrective actions and management reporting into one academic cloud information system.','يجمع SafeSite AI أدلة معدات الوقاية المصورة وحكم المشرف والإجراءات التصحيحية وتقارير الإدارة في نظام معلومات سحابي أكاديمي واحد.'],
       'ui_photographs_stay_on_this_computer_the_model_d_b118ff':['Photographs are retained on the cloud server. The model does not reliably associate PPE with individual people. Human review is required.','تُحفظ الصور على الخادم السحابي. لا يربط النموذج معدات الوقاية بالأفراد بشكل موثوق. المراجعة البشرية مطلوبة.'],
@@ -25,8 +39,8 @@ def prepare(root):
       'ui_local_workspace_6caab2':['Academic cloud demo','عرض أكاديمي سحابي'],
       'ui_private_processing_on_this_computer_0b1063':['Private access · cloud processing','دخول محمي · معالجة سحابية'],
       'ui_local_data_local_processing_16d384':['Cloud processing and privacy','المعالجة السحابية والخصوصية'],
-      'ui_photographs_and_records_stay_on_this_computer_e16acd':['Photographs and records are stored in the demo’s persistent cloud volume. The owner and invited academic guests share this demonstration workspace. Use only non-sensitive images; do not upload confidential workplace material.','تُحفظ الصور والسجلات في وحدة تخزين سحابية دائمة للعرض. يتشارك المالك والضيوف الأكاديميون المدعوون مساحة العرض هذه. استخدم صوراً غير حساسة فقط ولا ترفع مواد سرية من مواقع العمل.'],
-      'upload_local_note':['Academic cloud demo: upload only non-sensitive demonstration photographs. SafeSite V1 processes images on Railway and the app retains them on its volume.','عرض أكاديمي سحابي: ارفع صوراً تجريبية غير حساسة فقط. يعالج SafeSite V1 الصور على Railway ويحفظها التطبيق في وحدة التخزين.'],
+      'ui_photographs_and_records_stay_on_this_computer_e16acd':['Public visitors have separate workspaces that expire after 24 hours. Signed-in accounts use shared persistent storage.','لكل زائر مساحة مستقلة تنتهي بعد ٢٤ ساعة. تستخدم الحسابات المسجلة تخزيناً مشتركاً دائماً.'],
+      'upload_local_note':['Use non-sensitive photos only. Public demo sessions allow five analysis attempts in 24 hours. Photos and records expire with the session.','استخدم صوراً غير حساسة فقط. تتيح الجلسة العامة خمس محاولات تحليل خلال ٢٤ ساعة وتنتهي صلاحية الصور والسجلات بنهاية الجلسة.'],
       'connection_error':['Unable to connect to the demo server. Try again shortly.','تعذر الاتصال بخادم العرض. حاول مجدداً بعد قليل.'],
       'cloud_logout':['Sign out','تسجيل الخروج'],
       'cloud_source':['Corresponding source','الشيفرة المصدرية المقابلة'],

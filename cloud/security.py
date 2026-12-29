@@ -114,7 +114,11 @@ class CloudSecurity:
         self.source_url=source_url
         self.reset_history=reset_history
 
+    visitors = None
+
     async def __call__(self,scope,receive,send):
+        if scope['type']=='lifespan' and self.visitors:
+            return await self.visitors.lifespan(self.app,scope,receive,send)
         if scope['type']=='lifespan':return await self.app(scope,receive,send)
         if scope['type']!='http':
             await send({'type':'websocket.close','code':1008});return
@@ -127,6 +131,7 @@ class CloudSecurity:
             await send(message)
         response=await self.handle(request)
         if response is not None:return await response(scope,receive,secure_send)
+        target = self.visitors.dispatch if 'visitor_id' in scope else self.app
         # The cloud layer has validated safe top-level navigation. Do not let
         # the reused local-only middleware reject shared inspection links.
         if request.method in ('GET','HEAD') and request.headers.get('sec-fetch-mode')=='navigate' and request.headers.get('sec-fetch-dest')=='document':
@@ -146,8 +151,8 @@ class CloudSecurity:
                 nonlocal delivered
                 if not delivered:delivered=True;return {'type':'http.request','body':bytes(body),'more_body':False}
                 return await receive()
-            return await self.app(scope,replay,secure_send)
-        return await self.app(scope,receive,secure_send)
+            return await target(scope,replay,secure_send)
+        return await target(scope,receive,secure_send)
 
     async def handle(self,request):
         path=request.url.path
@@ -207,10 +212,14 @@ class CloudSecurity:
             response.set_cookie(COOKIE,token,max_age=8*3600,secure=True,httponly=True,samesite='strict',path='/')
             return response
         token=request.cookies.get(COOKIE);session=self.store.lookup(token)
+        if not session and self.visitors:
+            session = self.visitors.identify(request)
+            if session is not None and not isinstance(session,dict):
+                return session
         if not session:
             if path=='/':return RedirectResponse('/invite' if self.store.invite_hash else '/login',303)
             return JSONResponse({'detail':'Authentication required.'},401)
-        if not self.store.allow('requests:'+session['username'],240,60):return JSONResponse({'detail':'Too many requests. Try again shortly.'},429,headers={'Retry-After':'60'})
+        if not self.store.allow('requests:'+request.scope.get('visitor_id',session['username']),240,60):return JSONResponse({'detail':'Too many requests. Try again shortly.'},429,headers={'Retry-After':'60'})
         if request.method not in ('GET','HEAD','OPTIONS'):
             if origin!=self.origin or not hmac.compare_digest(request.headers.get('x-csrf-token',''),session['csrf']):return JSONResponse({'detail':'Invalid CSRF token.'},403)
         if path==RESET_PATH:
@@ -242,6 +251,11 @@ class CloudSecurity:
             return JSONResponse({'detail':'Method not allowed.'},405,headers={'Allow':'GET, POST'})
         if path=='/auth/session' and request.method=='GET':return JSONResponse({'username':session['username'],'csrf':session['csrf'],'source_url':self.source_url})
         if path=='/auth/logout' and request.method=='POST':
+            if 'visitor_id' in request.scope:
+                from .visitors import COOKIE as guest_cookie
+                response=JSONResponse({'ok':True})
+                response.delete_cookie(guest_cookie,secure=True,httponly=True,path='/')
+                return response
             self.store.revoke(token);response=JSONResponse({'ok':True});response.delete_cookie(COOKIE,secure=True,httponly=True,samesite='strict',path='/');return response
         if path=='/api/inspections/analyze':
             if not self.store.allow('inference:'+session['username'],10,60):return JSONResponse({'detail':'Too many analysis requests. Try again shortly.'},429,headers={'Retry-After':'60'})

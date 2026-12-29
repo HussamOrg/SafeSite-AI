@@ -42,5 +42,11 @@ def create_cloud_app():
             with core.state.engine.connect() as connection:connection.execute(text('SELECT 1'))
             return service.model is not None
         except Exception:return False
-    return CloudSecurity(core,store,origin,ready,source_url,
+    secured = CloudSecurity(core,store,origin,ready,source_url,
                          reset_history=lambda:clear_history(core,service.lock))
+
+    if os.getenv('SAFESITE_PUBLIC_DEMO')=='1':
+        from .visitors import Visitors
+        from backend.app.main import create_app
+        secured.visitors=Visitors(store,storage/'demo-visitors',origin,lambda folder:create_app(folder,service))
+    return secured
